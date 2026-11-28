@@ -141,9 +141,14 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block mb-1 dark:text-slate-300">Points</label>
-                        <input id="points" type="number" min="0" value="0"
-                            class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" />
+                        <label for="difficulty" class="block mb-1 dark:text-slate-300">Difficulty</label>
+                        <!-- Must match the DB check: easy=3, medium=6, hard=10 points -->
+                        <select id="difficulty"
+                            class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2">
+                            <option value="easy">Easy · 3 points</option>
+                            <option value="medium">Medium · 6 points</option>
+                            <option value="hard">Hard · 10 points</option>
+                        </select>
                     </div>
 
                     <div>

@@ -17,7 +17,19 @@ const taskId = document.getElementById("taskId");
 const nameEl = document.getElementById("name");
 const frequencyUnitEl = document.getElementById("frequencyUnit");
 const timesPerFrequencyEl = document.getElementById("timesPerFrequency");
-const pointsEl = document.getElementById("points");
+const difficultyEl = document.getElementById("difficulty");
+
+// The tasks table only allows these pairs (check constraint tasks_difficulty_points_check)
+const DIFFICULTY_POINTS = { easy: 3, medium: 6, hard: 10 };
+
+// Older tasks may have no difficulty saved; work it out from their points
+function difficultyOf(task) {
+  if (DIFFICULTY_POINTS[task.difficulty]) return task.difficulty;
+  const pts = Number(task.points) || 0;
+  if (pts >= 10) return "hard";
+  if (pts >= 6) return "medium";
+  return "easy";
+}
 const categoryEl = document.getElementById("category");
 const estimatedMinutesEl = document.getElementById("estimatedMinutes");
 const notesEl = document.getElementById("notes");
@@ -49,7 +61,7 @@ function renderAll(tasks) {
 
     const meta = document.createElement("div");
     meta.className = "text-xs text-slate-500";
-    meta.textContent = `${task.frequency_unit} · target ${task.times_per_frequency} · points ${task.points} · ${task.is_active ? "active" : "paused"}`;
+    meta.textContent = `${task.frequency_unit} · target ${task.times_per_frequency} · ${difficultyOf(task)} (${task.points} pts) · ${task.is_active ? "active" : "paused"}`;
 
     left.appendChild(title);
     left.appendChild(meta);
@@ -130,7 +142,7 @@ function fillForm(task) {
   nameEl.value = task.name || "";
   frequencyUnitEl.value = task.frequency_unit || "daily";
   timesPerFrequencyEl.value = task.times_per_frequency ?? 1;
-  pointsEl.value = task.points ?? 0;
+  difficultyEl.value = difficultyOf(task);
   categoryEl.value = task.category || "";
   estimatedMinutesEl.value = task.estimated_minutes ?? "";
   notesEl.value = task.notes || "";
@@ -145,7 +157,7 @@ function resetForm() {
 
   frequencyUnitEl.value = "daily";
   timesPerFrequencyEl.value = 1;
-  pointsEl.value = 0;
+  difficultyEl.value = "easy";
   isActiveEl.checked = true;
   minGapDaysEl.value = 0;
 }
@@ -186,7 +198,8 @@ taskForm?.addEventListener("submit", async (e) => {
     name: nameEl.value.trim(),
     frequency_unit: frequencyUnitEl.value,
     times_per_frequency: Number(timesPerFrequencyEl.value),
-    points: Number(pointsEl.value) || 0,
+    difficulty: difficultyEl.value,
+    points: DIFFICULTY_POINTS[difficultyEl.value],
     category: categoryEl.value.trim(),
     estimated_minutes: estimatedMinutesEl.value ? Number(estimatedMinutesEl.value) : null,
     notes: notesEl.value.trim(),
