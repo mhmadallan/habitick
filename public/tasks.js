@@ -7,6 +7,9 @@ const emptyAll = document.getElementById("emptyAll");
 const newTaskBtn = document.getElementById("newTaskBtn");
 
 const taskFormSection = document.getElementById("taskFormSection");
+const formTitle = document.getElementById("formTitle");
+const saveBtn = document.getElementById("saveBtn");
+const formMsg = document.getElementById("formMsg");
 const taskForm = document.getElementById("taskForm");
 const resetBtn = document.getElementById("resetBtn");
 
@@ -67,10 +70,15 @@ function renderAll(tasks) {
     delBtn.textContent = "Delete";
     delBtn.onclick = async () => {
       if (!confirm("Delete this task?")) return;
-      await deleteTask(task.id);
-      // Don't leave the form pointing at a task that no longer exists.
-      if (Number(taskId.value) === task.id) resetForm();
-      await loadAndRender();
+      try {
+        await deleteTask(task.id);
+        // Don't leave the form pointing at a task that no longer exists.
+        if (Number(taskId.value) === task.id) resetForm();
+        await loadAndRender();
+      } catch (err) {
+        console.error(err);
+        alert(`Could not delete the task: ${errorText(err)}`);
+      }
     };
 
     right.appendChild(editBtn);
@@ -86,9 +94,38 @@ function renderAll(tasks) {
 function focusForm() {
   taskFormSection?.scrollIntoView({ behavior: "smooth", block: "start" });
   nameEl.focus({ preventScroll: true });
+
+  // Brief highlight so it's obvious the form is ready, even when it was already on screen
+  taskFormSection?.classList.add("ring-2", "ring-blue-500");
+  setTimeout(() => taskFormSection?.classList.remove("ring-2", "ring-blue-500"), 1200);
+}
+
+function setFormMode(editingName) {
+  formTitle.textContent = editingName ? `Edit task: ${editingName}` : "Add a task";
+  saveBtn.textContent = editingName ? "Save changes" : "Add task";
+}
+
+function showFormMsg(text, kind) {
+  formMsg.textContent = text;
+  formMsg.className = "text-sm rounded-lg px-3 py-2 " + (kind === "error"
+    ? "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+    : "bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300");
+}
+
+function hideFormMsg() {
+  formMsg.classList.add("hidden");
+}
+
+// Supabase errors carry a message (and sometimes details/hint)
+function errorText(err) {
+  if (!err) return "Unknown error";
+  if (err.message === "Not signed in") return "you are not signed in. Please sign in again.";
+  return [err.message, err.details, err.hint].filter(Boolean).join(" — ") || String(err);
 }
 
 function fillForm(task) {
+  hideFormMsg();
+  setFormMode(task.name || "task");
   taskId.value = task.id;
   nameEl.value = task.name || "";
   frequencyUnitEl.value = task.frequency_unit || "daily";
@@ -102,6 +139,7 @@ function fillForm(task) {
 }
 
 function resetForm() {
+  setFormMode(null);
   taskId.value = "";
   taskForm.reset();
 
@@ -129,15 +167,20 @@ async function loadAndRender() {
 }
 
 // ---------- events ----------
-resetBtn?.addEventListener("click", resetForm);
+resetBtn?.addEventListener("click", () => {
+  resetForm();
+  hideFormMsg();
+});
 
 newTaskBtn?.addEventListener("click", () => {
   resetForm();
+  hideFormMsg();
   focusForm();
 });
 
 taskForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  hideFormMsg();
 
   const payload = {
     name: nameEl.value.trim(),
@@ -167,14 +210,28 @@ taskForm?.addEventListener("submit", async (e) => {
   }
 
   const id = taskId.value;
-  if (id) {
-    await updateTask(Number(id), payload);
-  } else {
-    await createTask(payload);
-  }
+  const label = saveBtn.textContent;
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving…";
 
-  resetForm();
-  await loadAndRender();
+  try {
+    if (id) {
+      await updateTask(Number(id), payload);
+    } else {
+      await createTask(payload);
+    }
+
+    resetForm();
+    showFormMsg(id ? `Saved "${payload.name}" ✓` : `Task "${payload.name}" added ✓`, "ok");
+    await loadAndRender();
+  } catch (err) {
+    // Previously this failed silently, which looked like "nothing happens"
+    console.error(err);
+    showFormMsg(`Could not save the task: ${errorText(err)}`, "error");
+    saveBtn.textContent = label;
+  } finally {
+    saveBtn.disabled = false;
+  }
 });
 
 // start

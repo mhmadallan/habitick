@@ -97,7 +97,7 @@
       </section>
 
         <section id="taskFormSection" class="bg-white dark:bg-slate-800 dark:text-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
-            <h2 class="font-semibold text-lg mb-3">Add / Edit Task</h2>
+            <h2 id="formTitle" class="font-semibold text-lg mb-3">Add a task</h2>
 
             <form id="taskForm" class="space-y-3 text-sm">
                 <input type="hidden" id="taskId" />
@@ -165,14 +165,16 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <button id="saveBtn" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700" type="submit">
-                        Save
+                    <button id="saveBtn" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60" type="submit">
+                        Add task
                     </button>
 
                     <button id="resetBtn" class="px-4 py-2 rounded-lg border dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700" type="button">
-                        Reset
+                        Clear
                     </button>
                 </div>
+
+                <p id="formMsg" role="status" class="hidden text-sm rounded-lg px-3 py-2"></p>
             </form>
         </section>
     </div>
