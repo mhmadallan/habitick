@@ -1,0 +1,192 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="habitick-api-base" content="https://habitick.onrender.com" />
+  <title>Life Tasks - All Tasks</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="dark.css">
+  <script>
+    // Initialize dark mode BEFORE Tailwind loads
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
+<style>
+  html.dark {
+    color-scheme: dark;
+  }
+  html.dark body {
+    background-color: #0f172a !important;
+    color: #e2e8f0 !important;
+  }
+  html.dark .bg-white {
+    background-color: #1e293b !important;
+  }
+  html.dark .dark\:bg-slate-800 {
+    background-color: #1e293b !important;
+  }
+  html.dark .text-slate-500 {
+    color: #94a3b8 !important;
+  }
+  html.dark .text-slate-600 {
+    color: #78716c !important;
+  }
+  html.dark .border {
+    border-color: #334155 !important;
+  }
+  html.dark input,
+  html.dark textarea,
+  html.dark select {
+    background-color: #334155 !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+  }
+</style>
+</head>
+
+<body class="bg-slate-100 dark:bg-slate-900 min-h-screen transition-colors">
+  <!-- Header / Auth Bar -->
+  <div class="max-w-5xl mx-auto px-4 pt-6">
+    <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 flex items-center justify-between">
+      <div class="text-sm">
+        <span class="text-slate-500 dark:text-slate-400">Signed in as:</span>
+        <span id="userEmail" class="font-semibold dark:text-white">—</span>
+      </div>
+      <div class="flex gap-2">
+        <button id="themeToggle" class="px-3 py-2 rounded-lg border dark:border-slate-600 text-lg">🌙</button>
+        <button id="loginBtn" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm">Sign in</button>
+        <button id="signupBtn" class="px-3 py-2 rounded-lg border text-sm dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">Sign up</button>
+        <button id="logoutBtn" class="px-3 py-2 rounded-lg border text-sm hidden dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="mt-4 flex gap-4 text-sm">
+      <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="index.html">Today</a>
+      <a class="font-semibold text-blue-600 dark:text-blue-400" href="tasks.html">Tasks</a>
+      <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="accomplishments.html">Accomplishments</a>
+      <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="encouragement.html">Encouragement</a>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-2xl font-bold dark:text-white">All tasks</h1>
+      <button id="newTaskBtn" type="button" class="text-sm px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">+ New task</button>
+    </div>
+
+    <div id="mustLoginBox" class="hidden bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 text-yellow-800 dark:text-yellow-200 p-4 rounded-xl mb-6">
+      Please sign in with Google to see your tasks.
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 items-start">
+      <section class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
+        <h2 class="font-semibold text-lg mb-3">Your tasks</h2>
+        <div id="allTasksList" class="space-y-2"></div>
+        <p id="emptyAll" class="text-slate-500 dark:text-slate-400 text-sm hidden">No tasks yet.</p>
+      </section>
+
+        <section id="taskFormSection" class="bg-white dark:bg-slate-800 dark:text-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
+            <h2 class="font-semibold text-lg mb-3">Add / Edit Task</h2>
+
+            <form id="taskForm" class="space-y-3 text-sm">
+                <input type="hidden" id="taskId" />
+
+                <div>
+                    <label class="block mb-1 dark:text-slate-300">Name</label>
+                    <input id="name" class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" placeholder="Reading" required />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block mb-1">Frequency</label>
+                        <select id="frequencyUnit" class="w-full border rounded-lg px-3 py-2">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block mb-1">Minimum gap (days)</label>
+                        <input id="minGapDays" type="number" min="0" value="0"
+                            class="w-full border rounded-lg px-3 py-2" />
+                        <p class="text-xs text-slate-500 mt-1">Example: Haircut = 12 (can’t log again until 12 days
+                            pass)</p>
+                    </div>
+
+
+                    <div>
+                        <label class="block mb-1">Times per frequency</label>
+                        <input id="timesPerFrequency" type="number" min="1" value="1"
+                            class="w-full border rounded-lg px-3 py-2" />
+                        <p class="text-xs text-slate-500 mt-1">Example: 2 times weekly, 1 time monthly, etc.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block mb-1 dark:text-slate-300">Category</label>
+                    <input id="category" class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2"
+                        placeholder="Health, Study, Family..." />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block mb-1 dark:text-slate-300">Points</label>
+                        <input id="points" type="number" min="0" value="0"
+                            class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" />
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 dark:text-slate-300">Estimated minutes</label>
+                        <input id="estimatedMinutes" type="number" min="0"
+                            class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" placeholder="30" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block mb-1 dark:text-slate-300">Notes</label>
+                    <textarea id="notes" class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" rows="2"
+                        placeholder="Optional details..."></textarea>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input id="isActive" type="checkbox" checked />
+                    <label for="isActive" class="dark:text-slate-300">Active</label>
+                </div>
+
+                <div class="flex gap-2">
+                    <button id="saveBtn" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700" type="submit">
+                        Save
+                    </button>
+
+                    <button id="resetBtn" class="px-4 py-2 rounded-lg border dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700" type="button">
+                        Reset
+                    </button>
+
+                    <button id="aiPointsBtn"
+                        class="px-4 py-2 rounded-lg border border-purple-600 dark:border-purple-500 text-purple-700 dark:text-purple-400 ml-auto hover:bg-purple-50 dark:hover:bg-purple-900/20" type="button">
+                        AI points
+                    </button>
+                </div>
+
+                <p id="aiReason" class="text-xs text-slate-600 dark:text-slate-400 dark:text-slate-400 dark:text-slate-400 hidden"></p>
+            </form>
+        </section>
+    </div>
+  </main>
+
+  <!-- Capacitor for mobile app support -->
+  <script src="cordova.js"></script>
+  <script type="module" src="ui-auth.js"></script>
+  <script type="module" src="theme-utils.js"></script>
+  <script type="module" src="tasks.js"></script>
+</body>
+
+</html>

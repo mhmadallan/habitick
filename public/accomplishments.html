@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="habitick-api-base" content="https://habitick.onrender.com" />
-  <title>Life Tasks - Progress</title>
+  <title>Life Tasks - Accomplishments</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="dark.css">
   <script>
@@ -28,7 +28,7 @@
       </div>
       <div class="flex gap-2">
         <button id="themeToggle" class="px-3 py-2 rounded-lg border dark:border-slate-600 text-lg">🌙</button>
-                <button id="loginBtn" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm">Sign in</button>
+        <button id="loginBtn" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm">Sign in</button>
         <button id="signupBtn" class="px-3 py-2 rounded-lg border text-sm dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">Sign up</button>
         <button id="logoutBtn" class="px-3 py-2 rounded-lg border text-sm hidden dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">
           Logout
@@ -39,20 +39,21 @@
     <!-- Navigation -->
     <div class="mt-4 flex gap-4 text-sm">
       <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="index.html">Today</a>
-      <a class="font-semibold text-blue-600 dark:text-blue-400" href="progress.html">Progress</a>
+      <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="tasks.html">Tasks</a>
+      <a class="font-semibold text-blue-600 dark:text-blue-400" href="accomplishments.html">Accomplishments</a>
       <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="encouragement.html">Encouragement</a>
     </div>
   </div>
 
   <main class="max-w-5xl mx-auto px-4 py-6">
-    <h1 class="text-2xl font-bold mb-4 dark:text-white">Progress</h1>
+    <h1 class="text-2xl font-bold mb-4 dark:text-white">Accomplishments</h1>
 
     <div id="mustLoginBox" class="hidden bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 text-yellow-800 dark:text-yellow-200 p-4 rounded-xl mb-6">
-      Please sign in with Google to see your progress.
+      Please sign in with Google to see your accomplishments.
     </div>
 
-    <!-- Points summary -->
-    <section class="grid md:grid-cols-3 gap-4 mb-6">
+    <!-- Summary stats -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
       <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
         <div class="text-sm text-slate-500 dark:text-slate-400">Points today</div>
         <div id="pointsToday" class="text-2xl font-bold">—</div>
@@ -69,37 +70,75 @@
       </div>
 
       <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
-        <div class="text-sm text-slate-500 dark:text-slate-400">Weekly completion % (Daily + Weekly)</div>
+        <div class="text-sm text-slate-500 dark:text-slate-400">Weekly completion</div>
         <div id="weeklyPercent" class="text-2xl font-bold">—</div>
         <div id="weeklyPercentMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">—</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
+      <div class="col-span-2 md:col-span-1 bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
         <div class="text-sm text-slate-500 dark:text-slate-400">Top habit this week</div>
         <div id="topHabitName" class="text-lg font-bold">—</div>
         <div id="topHabitMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">—</div>
       </div>
-
     </section>
 
-    <!-- Task progress list -->
-    <section class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
-      <h2 class="font-semibold text-lg mb-3">This period per task</h2>
-
-      <div id="progressList" class="space-y-3"></div>
-
-      <p id="emptyProgress" class="text-slate-500 text-sm hidden">
-        No tasks yet.
-      </p>
+    <!-- Streaks -->
+    <section class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 mb-6">
+      <h2 class="font-semibold text-lg mb-3">🔥 Streaks</h2>
+      <div id="streakList" class="flex flex-wrap gap-2"></div>
+      <p id="streakEmpty" class="text-sm text-slate-500 dark:text-slate-400 hidden">No active streaks yet. Hit a task's target to start one.</p>
     </section>
+
+    <div class="grid md:grid-cols-5 gap-6 items-start">
+      <!-- Calendar -->
+      <section class="md:col-span-3 bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
+        <div class="flex items-center justify-between mb-3">
+          <button id="prevMonthBtn" type="button" aria-label="Previous month"
+            class="px-3 py-1 rounded-lg border dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700">‹</button>
+          <div class="text-center">
+            <div id="monthLabel" class="font-semibold text-lg">—</div>
+            <div id="monthSummary" class="text-xs text-slate-500 dark:text-slate-400">—</div>
+          </div>
+          <button id="nextMonthBtn" type="button" aria-label="Next month"
+            class="px-3 py-1 rounded-lg border dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700">›</button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+
+        <div class="mt-3 flex justify-end">
+          <button id="todayBtn" type="button"
+            class="text-xs px-3 py-1 rounded-lg border dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">Jump to today</button>
+        </div>
+      </section>
+
+      <!-- Selected day -->
+      <section class="md:col-span-2 bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
+        <h2 id="dayTitle" class="font-semibold text-lg">—</h2>
+        <div class="mt-2 flex gap-6">
+          <div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Points</div>
+            <div id="dayPoints" class="text-2xl font-bold">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Tasks done</div>
+            <div id="dayCount" class="text-2xl font-bold">—</div>
+          </div>
+        </div>
+
+        <ul id="dayList" class="mt-4 space-y-2"></ul>
+        <p id="dayEmpty" class="mt-4 text-sm text-slate-500 dark:text-slate-400 hidden">Nothing marked as done on this day.</p>
+      </section>
+    </div>
   </main>
-
 
   <!-- Capacitor for mobile app support -->
   <script src="cordova.js"></script>
   <script type="module" src="ui-auth.js"></script>
   <script type="module" src="theme-utils.js"></script>
-  <script type="module" src="progress.js"></script>
+  <script type="module" src="accomplishments.js"></script>
 </body>
 
 </html>

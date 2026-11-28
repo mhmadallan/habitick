@@ -68,7 +68,8 @@
         <!-- Navigation -->
         <div class="mt-4 flex gap-4 text-sm">
             <a class="font-semibold text-blue-600 dark:text-blue-400" href="index.html">Today</a>
-            <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="progress.html">Progress</a>
+            <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="tasks.html">Tasks</a>
+            <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="accomplishments.html">Accomplishments</a>
             <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="encouragement.html">Encouragement</a>
             <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="alive.html">Alive</a>
 
@@ -83,113 +84,18 @@
             Please sign in with Google to see your tasks.
         </div>
 
-        <div class="grid md:grid-cols-2 gap-6">
-            <!-- Left: Due Tasks -->
-            <section class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <h2 class="font-semibold text-lg">Tasks due</h2>
+        <!-- Due Tasks -->
+        <section class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold text-lg">Tasks due</h2>
+                <div class="flex gap-2">
+                    <a href="tasks.html" class="text-sm px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">+ Add task</a>
                     <button id="refreshBtn" class="text-sm px-3 py-2 rounded-lg border dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">Refresh</button>
                 </div>
+            </div>
 
-                <div id="dueList" class="space-y-2"></div>
-                <p id="emptyDue" class="text-slate-500 dark:text-slate-400 text-sm hidden">No tasks due right now.</p>
-            </section>
-
-            <!-- Right: Add/Edit Task -->
-            <section class="bg-white dark:bg-slate-800 dark:text-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
-                <h2 class="font-semibold text-lg mb-3">Add / Edit Task</h2>
-
-                <form id="taskForm" class="space-y-3 text-sm">
-                    <input type="hidden" id="taskId" />
-
-                    <div>
-                        <label class="block mb-1 dark:text-slate-300">Name</label>
-                        <input id="name" class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" placeholder="Reading" required />
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block mb-1">Frequency</label>
-                            <select id="frequencyUnit" class="w-full border rounded-lg px-3 py-2">
-                                <option value="daily">Daily</option>
-                                <option value="weekly">Weekly</option>
-                                <option value="monthly">Monthly</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block mb-1">Minimum gap (days)</label>
-                            <input id="minGapDays" type="number" min="0" value="0"
-                                class="w-full border rounded-lg px-3 py-2" />
-                            <p class="text-xs text-slate-500 mt-1">Example: Haircut = 12 (can’t log again until 12 days
-                                pass)</p>
-                        </div>
-
-
-                        <div>
-                            <label class="block mb-1">Times per frequency</label>
-                            <input id="timesPerFrequency" type="number" min="1" value="1"
-                                class="w-full border rounded-lg px-3 py-2" />
-                            <p class="text-xs text-slate-500 mt-1">Example: 2 times weekly, 1 time monthly, etc.</p>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block mb-1 dark:text-slate-300">Category</label>
-                        <input id="category" class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2"
-                            placeholder="Health, Study, Family..." />
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block mb-1 dark:text-slate-300">Points</label>
-                            <input id="points" type="number" min="0" value="0"
-                                class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" />
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 dark:text-slate-300">Estimated minutes</label>
-                            <input id="estimatedMinutes" type="number" min="0"
-                                class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" placeholder="30" />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block mb-1 dark:text-slate-300">Notes</label>
-                        <textarea id="notes" class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" rows="2"
-                            placeholder="Optional details..."></textarea>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <input id="isActive" type="checkbox" checked />
-                        <label for="isActive" class="dark:text-slate-300">Active</label>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <button id="saveBtn" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700" type="submit">
-                            Save
-                        </button>
-
-                        <button id="resetBtn" class="px-4 py-2 rounded-lg border dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700" type="button">
-                            Reset
-                        </button>
-
-                        <button id="aiPointsBtn"
-                            class="px-4 py-2 rounded-lg border border-purple-600 dark:border-purple-500 text-purple-700 dark:text-purple-400 ml-auto hover:bg-purple-50 dark:hover:bg-purple-900/20" type="button">
-                            AI points
-                        </button>
-                    </div>
-
-                    <p id="aiReason" class="text-xs text-slate-600 dark:text-slate-400 dark:text-slate-400 dark:text-slate-400 hidden"></p>
-                </form>
-            </section>
-
-        </div>
-
-        <!-- All Tasks -->
-        <section class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 mt-6">
-            <h2 class="font-semibold text-lg mb-3">All tasks</h2>
-            <div id="allTasksList" class="space-y-2"></div>
-            <p id="emptyAll" class="text-slate-500 dark:text-slate-400 dark:text-slate-400 text-sm hidden">No tasks yet.</p>
+            <div id="dueList" class="space-y-2"></div>
+            <p id="emptyDue" class="text-slate-500 dark:text-slate-400 text-sm hidden">No tasks due right now.</p>
         </section>
     </main>
 
