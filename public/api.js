@@ -48,19 +48,37 @@ export async function deleteTask(id) {
 }
 
 // COMPLETIONS
-export async function addCompletion(task) {
+// doneAt (optional ISO string) lets you log a completion on a past day;
+// without it the database records the current time.
+export async function addCompletion(task, doneAt) {
   const user = await requireUser();
+  const row = {
+    user_id: user.id,
+    task_id: task.id,
+    points_at_completion: task.points
+  };
+  // Only a date string counts as a backdated time
+  if (typeof doneAt === "string") row.done_at = doneAt;
+
   const { data, error } = await supabase
     .from("completions")
-    .insert({
-      user_id: user.id,
-      task_id: task.id,
-      points_at_completion: task.points
-    })
+    .insert(row)
     .select("*")
     .single();
   if (error) throw error;
   return data;
+}
+
+export async function deleteCompletion(id) {
+  await requireUser();
+  const { data, error } = await supabase
+    .from("completions")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+  // Row-level security silently deletes nothing if there's no delete policy
+  if (!data?.length) throw new Error("Completion was not deleted (no permission?)");
 }
 
 // ✅ Needed by Progress and by Due logic
@@ -83,7 +101,7 @@ export async function fetchCompletionsInRange(startISO, endISO) {
 
   const { data, error } = await supabase
     .from("completions")
-    .select("done_at, points_at_completion, task_id")
+    .select("id, done_at, points_at_completion, task_id")
     .gte("done_at", startISO)
     .lt("done_at", endISO)
     .order("done_at", { ascending: false });
@@ -153,6 +171,17 @@ export async function deleteStudyItem(itemId) {
   await requireUser();
   const { error } = await supabase.from("study_items").delete().eq("id", itemId);
   if (error) throw error;
+}
+
+// ENCOURAGEMENT PHRASES (shared list; see supabase/encouragement_phrases.sql)
+// Ordered by id so the daily pick stays stable across devices.
+export async function fetchEncouragements() {
+  const { data, error } = await supabase
+    .from("encouragement_phrases")
+    .select("id, text")
+    .order("id", { ascending: true });
+  if (error) throw error;
+  return data;
 }
 
 

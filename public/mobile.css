@@ -1,0 +1,72 @@
+/*
+ * Phone-sized screens (< 640px).
+ * !important is needed because the Tailwind CDN injects its styles after this file.
+ */
+@media (max-width: 639px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* 16px stops iOS Safari from zooming in when a field is focused */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+
+  input[type="checkbox"] {
+    min-height: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Comfortable tap targets */
+  button,
+  a.btn {
+    min-height: 44px;
+    font-size: 0.9375rem !important;
+  }
+
+  /* Small helper/meta text is unreadable at 12px on a phone */
+  .text-xs {
+    font-size: 0.8125rem !important;
+    line-height: 1.25rem !important;
+  }
+
+  /* Top navigation: swipeable row of pill-shaped links */
+  .app-nav {
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-nav a {
+    display: inline-block;
+    padding: 0.5rem 0.875rem;
+    border-radius: 9999px;
+    font-size: 1rem !important;
+    background: rgba(148, 163, 184, 0.15);
+  }
+
+  /* Calendar day cells stay compact */
+  .cal-cell {
+    min-height: 3.5rem;
+    font-size: 0.75rem !important;
+    padding: 0.25rem !important;
+  }
+}
+
+/* Streak row scrolls sideways without a visible scrollbar */
+.streak-row {
+  scrollbar-width: none;
+}
+
+.streak-row::-webkit-scrollbar {
+  display: none;
+}

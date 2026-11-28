@@ -3,13 +3,16 @@
 
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="habitick-api-base" content="https://habitick.onrender.com" />
     <title>Task Details</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="dark.css">
+    <link rel="stylesheet" href="mobile.css">
     <script>
         // Initialize dark mode BEFORE Tailwind loads
-        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        // Dark is the default; light only if the user picked it with the toggle
+        if (localStorage.getItem('theme') !== 'light') {
             document.documentElement.classList.add('dark');
         }
         tailwind.config = {

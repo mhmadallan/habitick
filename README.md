@@ -46,7 +46,6 @@ By default on localhost, frontend API calls point to `http://localhost:3000`.
 1. In Render, click `New +` -> `Blueprint` and select this repo.
 2. Render reads `render.yaml` and creates `habitick-backend`.
 3. In Render service environment variables, set:
-  - `OPENAI_API_KEY` = your real key
   - `ALLOWED_ORIGINS` = comma-separated frontend URLs, for example:
     - `https://mhmadallan.github.io/habitick,https://habitick.netlify.app`
 4. Deploy and copy the Render backend URL (example: `https://habitick.onrender.com`).
@@ -86,8 +85,7 @@ Frontend resolves backend URL in this order:
 
 ## Important security step
 
-Rotate your OpenAI API key before production use, then set the new key in Render.
-Do not commit keys to Git.
+Never commit secrets (API keys, service-role keys) to Git.
 
 ## Study task learning lists (Supabase setup)
 
@@ -182,3 +180,13 @@ npm run mobile:sync          # Sync code to platforms
 ### Building for App Stores
 
 See [CAPACITOR_SETUP.md](./CAPACITOR_SETUP.md#building-for-app-stores) for iOS App Store and Google Play distribution instructions.
+
+## Daily encouragement phrases (Supabase setup)
+
+The Encouragement tab shows one phrase per day from `public.encouragement_phrases`.
+Phrases are shown in a shuffled order and none repeats until all have been shown
+(see `public/daily-pick.js`).
+
+To create the table and add the 100 phrases, run `supabase/encouragement_phrases.sql`
+once in the Supabase SQL Editor. It is safe to run again. To add your own phrases, insert
+more rows into the table; a new shuffled order starts automatically.

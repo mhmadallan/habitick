@@ -3,6 +3,8 @@ import {
   fetchTasks,
   fetchCompletionsInRange,
   fetchTaskCompletionsSince,
+  addCompletion,
+  deleteCompletion,
 } from "./api.js";
 
 // ---------- DOM ----------
@@ -29,6 +31,16 @@ const topHabitNameEl = document.getElementById("topHabitName");
 const topHabitMetaEl = document.getElementById("topHabitMeta");
 const streakList = document.getElementById("streakList");
 const streakEmpty = document.getElementById("streakEmpty");
+const streakMoreBtn = document.getElementById("streakMoreBtn");
+const streakTotal = document.getElementById("streakTotal");
+const streakDropdown = document.getElementById("streakDropdown");
+const streakAllList = document.getElementById("streakAllList");
+
+const logForm = document.getElementById("logForm");
+const logTask = document.getElementById("logTask");
+const logTime = document.getElementById("logTime");
+const logBtn = document.getElementById("logBtn");
+const logError = document.getElementById("logError");
 
 // ---------- state ----------
 let viewMonth = startOfMonth(new Date()); // first day of the month shown
@@ -172,15 +184,22 @@ function periodWord(unit, n) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
+const STREAKS_INLINE = 5; // how many chips show in the row before "All N ▾"
+
 function renderStreaks(items) {
   streakList.innerHTML = "";
+  streakAllList.innerHTML = "";
+  closeStreakDropdown();
+
   const active = items.filter(i => i.streak > 0).sort((a, b) => b.streak - a.streak);
   streakEmpty.classList.toggle("hidden", active.length > 0);
+  streakList.classList.toggle("hidden", active.length === 0);
 
-  active.forEach(({ task, streak }) => {
+  // Inline row: top streaks only
+  active.slice(0, STREAKS_INLINE).forEach(({ task, streak }) => {
     const chip = document.createElement("a");
     chip.href = `task.html?id=${task.id}`;
-    chip.className = "flex items-center gap-2 border dark:border-slate-700 rounded-full px-3 py-1 text-sm hover:bg-slate-50 dark:hover:bg-slate-700";
+    chip.className = "shrink-0 whitespace-nowrap flex items-center gap-2 border dark:border-slate-700 rounded-full px-3 py-1 text-sm hover:bg-slate-50 dark:hover:bg-slate-700";
 
     const name = document.createElement("span");
     name.className = "font-semibold";
@@ -194,7 +213,56 @@ function renderStreaks(items) {
     chip.appendChild(count);
     streakList.appendChild(chip);
   });
+
+  // Dropdown: every streak, ranked
+  const hasMore = active.length > STREAKS_INLINE;
+  streakMoreBtn.classList.toggle("hidden", !hasMore);
+  streakTotal.textContent = String(active.length);
+
+  active.forEach(({ task, streak }, i) => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = `task.html?id=${task.id}`;
+    a.className = "flex items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-700";
+
+    const name = document.createElement("span");
+    name.className = "min-w-0 truncate";
+    name.textContent = `${i + 1}. ${task.name}`;
+
+    const count = document.createElement("span");
+    count.className = "shrink-0 text-orange-600 dark:text-orange-400";
+    count.textContent = `🔥 ${periodWord(task.frequency_unit, streak)}`;
+
+    a.appendChild(name);
+    a.appendChild(count);
+    li.appendChild(a);
+    streakAllList.appendChild(li);
+  });
 }
+
+function openStreakDropdown() {
+  streakDropdown.classList.remove("hidden");
+  streakMoreBtn.setAttribute("aria-expanded", "true");
+}
+
+function closeStreakDropdown() {
+  streakDropdown.classList.add("hidden");
+  streakMoreBtn.setAttribute("aria-expanded", "false");
+}
+
+streakMoreBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (streakDropdown.classList.contains("hidden")) openStreakDropdown();
+  else closeStreakDropdown();
+});
+
+// Close on outside click or Escape
+document.addEventListener("click", (e) => {
+  if (!streakDropdown.contains(e.target)) closeStreakDropdown();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeStreakDropdown();
+});
 
 async function loadStats(tasks) {
   const now = new Date();
@@ -294,7 +362,7 @@ function renderCalendar() {
     const cell = document.createElement("button");
     cell.type = "button";
     cell.className = [
-      "rounded-lg border p-1 h-16 flex flex-col items-start text-left text-xs transition-colors",
+      "cal-cell rounded-lg border p-1 sm:h-16 flex flex-col items-start text-left text-xs transition-colors",
       rows.length
         ? "bg-green-50 dark:bg-green-900/30 border-green-300 dark:border-green-700 hover:bg-green-100 dark:hover:bg-green-900/50"
         : "dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700",
@@ -310,10 +378,10 @@ function renderCalendar() {
     if (rows.length) {
       const pts = document.createElement("span");
       pts.className = "mt-auto font-semibold text-green-700 dark:text-green-400";
-      pts.textContent = `${sumPoints(rows)} pts`;
+      pts.textContent = window.matchMedia("(max-width: 639px)").matches ? String(sumPoints(rows)) : `${sumPoints(rows)} pts`;
 
       const cnt = document.createElement("span");
-      cnt.className = "text-slate-500 dark:text-slate-400";
+      cnt.className = "hidden sm:inline text-slate-500 dark:text-slate-400";
       cnt.textContent = `${rows.length} done`;
 
       cell.appendChild(pts);
@@ -363,15 +431,112 @@ function renderDay() {
     left.appendChild(name);
     left.appendChild(meta);
 
+    const right = document.createElement("div");
+    right.className = "flex items-center gap-3 shrink-0";
+
     const pts = document.createElement("div");
     pts.className = "text-sm font-semibold text-green-700 dark:text-green-400";
     pts.textContent = `+${Number(r.points_at_completion) || 0}`;
 
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "px-3 py-2 sm:px-2 sm:py-1 rounded-lg border border-red-500 text-red-600 text-sm sm:text-xs";
+    removeBtn.textContent = "Remove";
+    removeBtn.onclick = async () => {
+      if (!confirm(`Remove "${task?.name || "this task"}" from ${formatDayTitle(selectedDay)}?`)) return;
+      removeBtn.disabled = true;
+      try {
+        await deleteCompletion(r.id);
+        await refresh();
+      } catch (err) {
+        console.error(err);
+        alert("Could not remove it. Your database may not allow deleting completions yet.");
+        removeBtn.disabled = false;
+      }
+    };
+
+    right.appendChild(pts);
+    right.appendChild(removeBtn);
+
     li.appendChild(left);
-    li.appendChild(pts);
+    li.appendChild(right);
     dayList.appendChild(li);
   });
+
+  renderLogForm();
 }
+
+// ---------- log a completion on the selected day ----------
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function fillTaskOptions() {
+  const tasks = [...tasksById.values()].sort((a, b) =>
+    (b.is_active - a.is_active) || a.name.localeCompare(b.name)
+  );
+
+  logTask.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = tasks.length ? "Choose a task…" : "No tasks yet";
+  logTask.appendChild(placeholder);
+
+  tasks.forEach(t => {
+    const opt = document.createElement("option");
+    opt.value = t.id;
+    opt.textContent = `${t.name} (+${t.points ?? 0})${t.is_active ? "" : " · paused"}`;
+    logTask.appendChild(opt);
+  });
+}
+
+function renderLogForm() {
+  const today = toMidnight(new Date());
+  const isFuture = selectedDay > today;
+  logForm.classList.toggle("hidden", isFuture || tasksById.size === 0);
+  logError.classList.add("hidden");
+
+  // Today: current time. Past day: midday.
+  const now = new Date();
+  logTime.value = sameDay(selectedDay, now) ? `${pad2(now.getHours())}:${pad2(now.getMinutes())}` : "12:00";
+}
+
+logForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  logError.classList.add("hidden");
+
+  const task = tasksById.get(Number(logTask.value));
+  if (!task) {
+    logError.textContent = "Choose a task first.";
+    logError.classList.remove("hidden");
+    return;
+  }
+
+  const [h, m] = (logTime.value || "12:00").split(":").map(Number);
+  const doneAt = new Date(selectedDay);
+  doneAt.setHours(h, m, 0, 0);
+
+  if (doneAt > new Date()) {
+    logError.textContent = "That time is in the future.";
+    logError.classList.remove("hidden");
+    return;
+  }
+
+  logBtn.disabled = true;
+  logBtn.textContent = "Saving…";
+  try {
+    await addCompletion(task, doneAt.toISOString());
+    logTask.value = "";
+    await refresh();
+  } catch (err) {
+    console.error(err);
+    logError.textContent = "Could not save. Please try again.";
+    logError.classList.remove("hidden");
+  } finally {
+    logBtn.disabled = false;
+    logBtn.textContent = "Mark done";
+  }
+});
 
 // ---------- load ----------
 async function loadMonth() {
@@ -426,15 +591,21 @@ async function init() {
 
     const tasks = await fetchTasks();
     tasksById = new Map(tasks.map(t => [t.id, t]));
+    fillTaskOptions();
 
-    await Promise.all([
-      loadMonth(),
-      loadStats(tasks).catch(err => console.error("Stats failed", err)),
-    ]);
+    await refresh();
   } catch (err) {
     console.error(err);
     mustLoginBox.classList.remove("hidden");
   }
+}
+
+// Reload the calendar, the selected day and the stats/streaks after a change
+async function refresh() {
+  await Promise.all([
+    loadMonth(),
+    loadStats([...tasksById.values()]).catch(err => console.error("Stats failed", err)),
+  ]);
 }
 
 init();

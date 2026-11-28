@@ -7,10 +7,10 @@ function initTheme() {
   
   // Load saved theme preference or use system preference
   const savedTheme = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+  // Dark is the default; light only if the user picked it with the toggle
+  const isDark = savedTheme !== 'light';
   
-  console.log('Saved theme:', savedTheme, 'Prefers dark:', prefersDark, 'Will set dark:', isDark);
+  console.log('Saved theme:', savedTheme, 'Will set dark:', isDark);
   
   // Set initial theme
   if (isDark) {

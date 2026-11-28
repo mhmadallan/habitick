@@ -3,13 +3,16 @@
 
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="habitick-api-base" content="https://habitick.onrender.com" />
   <title>Life Tasks - Accomplishments</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="dark.css">
+  <link rel="stylesheet" href="mobile.css">
   <script>
     // Initialize dark mode BEFORE Tailwind loads
-    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    // Dark is the default; light only if the user picked it with the toggle
+        if (localStorage.getItem('theme') !== 'light') {
       document.documentElement.classList.add('dark');
     }
     tailwind.config = {
@@ -21,10 +24,10 @@
 <body class="bg-slate-100 dark:bg-slate-900 min-h-screen transition-colors">
   <!-- Header / Auth Bar -->
   <div class="max-w-5xl mx-auto px-4 pt-6">
-    <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 flex items-center justify-between">
+    <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="text-sm">
         <span class="text-slate-500 dark:text-slate-400">Signed in as:</span>
-        <span id="userEmail" class="font-semibold dark:text-white">—</span>
+        <span id="userEmail" class="break-all font-semibold dark:text-white">—</span>
       </div>
       <div class="flex gap-2">
         <button id="themeToggle" class="px-3 py-2 rounded-lg border dark:border-slate-600 text-lg">🌙</button>
@@ -37,7 +40,7 @@
     </div>
 
     <!-- Navigation -->
-    <div class="mt-4 flex gap-4 text-sm">
+    <div class="app-nav mt-4 flex gap-2 sm:gap-4 text-sm">
       <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="index.html">Today</a>
       <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="tasks.html">Tasks</a>
       <a class="font-semibold text-blue-600 dark:text-blue-400" href="accomplishments.html">Accomplishments</a>
@@ -53,7 +56,7 @@
     </div>
 
     <!-- Summary stats -->
-    <section class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
       <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4">
         <div class="text-sm text-slate-500 dark:text-slate-400">Points today</div>
         <div id="pointsToday" class="text-2xl font-bold">—</div>
@@ -80,13 +83,26 @@
         <div id="topHabitName" class="text-lg font-bold">—</div>
         <div id="topHabitMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">—</div>
       </div>
-    </section>
+    </div>
 
     <!-- Streaks -->
-    <section class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 mb-6">
-      <h2 class="font-semibold text-lg mb-3">🔥 Streaks</h2>
-      <div id="streakList" class="flex flex-wrap gap-2"></div>
+    <!-- Always one row tall: top streaks inline, the rest in a floating dropdown -->
+    <section class="relative bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold text-lg">🔥 Streaks</h2>
+        <button id="streakMoreBtn" type="button" aria-expanded="false" aria-controls="streakDropdown"
+          class="hidden text-sm px-3 py-1 rounded-lg border dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">
+          All <span id="streakTotal">0</span> ▾
+        </button>
+      </div>
+
+      <div id="streakList" class="streak-row flex flex-nowrap gap-2 overflow-x-auto"></div>
       <p id="streakEmpty" class="text-sm text-slate-500 dark:text-slate-400 hidden">No active streaks yet. Hit a task's target to start one.</p>
+
+      <div id="streakDropdown" role="dialog" aria-label="All streaks"
+        class="hidden absolute right-4 top-14 z-30 w-72 max-w-[calc(100%-2rem)] bg-white dark:bg-slate-800 border dark:border-slate-600 rounded-xl shadow-xl">
+        <ul id="streakAllList" class="max-h-72 overflow-y-auto py-1"></ul>
+      </div>
     </section>
 
     <div class="grid md:grid-cols-5 gap-6 items-start">
@@ -130,6 +146,17 @@
 
         <ul id="dayList" class="mt-4 space-y-2"></ul>
         <p id="dayEmpty" class="mt-4 text-sm text-slate-500 dark:text-slate-400 hidden">Nothing marked as done on this day.</p>
+
+        <!-- Log a completion on this (past) day -->
+        <form id="logForm" class="hidden mt-4 pt-4 border-t dark:border-slate-700 space-y-2 text-sm">
+          <div class="font-semibold">Forgot to log something?</div>
+          <select id="logTask" class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" required></select>
+          <div class="flex gap-2">
+            <input id="logTime" type="time" class="flex-1 border dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" required />
+            <button id="logBtn" type="submit" class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">Mark done</button>
+          </div>
+          <p id="logError" class="hidden text-red-600 dark:text-red-400"></p>
+        </form>
       </section>
     </div>
   </main>

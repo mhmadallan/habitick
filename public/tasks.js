@@ -1,5 +1,4 @@
 import { requireUser, fetchTasks, createTask, updateTask, deleteTask } from "./api.js";
-import { apiUrl } from "./config.js";
 
 // ---------- DOM ----------
 const mustLoginBox = document.getElementById("mustLoginBox");
@@ -22,9 +21,6 @@ const notesEl = document.getElementById("notes");
 const isActiveEl = document.getElementById("isActive");
 const minGapDaysEl = document.getElementById("minGapDays");
 
-const aiPointsBtn = document.getElementById("aiPointsBtn");
-const aiReason = document.getElementById("aiReason");
-
 // ---------- list ----------
 function renderAll(tasks) {
   allTasksList.innerHTML = "";
@@ -37,15 +33,15 @@ function renderAll(tasks) {
 
   tasks.forEach(task => {
     const row = document.createElement("div");
-    row.className = "flex items-center justify-between border rounded-xl px-3 py-2";
+    row.className = "flex items-center justify-between gap-3 border rounded-xl px-3 py-3 sm:py-2";
 
     const left = document.createElement("div");
-    left.className = "flex flex-col";
+    left.className = "flex flex-col min-w-0";
 
     // Name opens the task detail page (completions this period, study log)
     const title = document.createElement("a");
     title.href = `task.html?id=${task.id}`;
-    title.className = "font-semibold hover:underline hover:text-blue-600 dark:hover:text-blue-400";
+    title.className = "break-words font-semibold hover:underline hover:text-blue-600 dark:hover:text-blue-400";
     title.textContent = task.name;
 
     const meta = document.createElement("div");
@@ -56,10 +52,10 @@ function renderAll(tasks) {
     left.appendChild(meta);
 
     const right = document.createElement("div");
-    right.className = "flex gap-2";
+    right.className = "flex gap-2 shrink-0";
 
     const editBtn = document.createElement("button");
-    editBtn.className = "px-3 py-1 rounded-lg border text-xs";
+    editBtn.className = "px-4 py-2 sm:px-3 sm:py-1 rounded-lg border text-sm sm:text-xs";
     editBtn.textContent = "Edit";
     editBtn.onclick = () => {
       fillForm(task);
@@ -67,7 +63,7 @@ function renderAll(tasks) {
     };
 
     const delBtn = document.createElement("button");
-    delBtn.className = "px-3 py-1 rounded-lg border border-red-500 text-red-600 text-xs";
+    delBtn.className = "px-4 py-2 sm:px-3 sm:py-1 rounded-lg border border-red-500 text-red-600 text-sm sm:text-xs";
     delBtn.textContent = "Delete";
     delBtn.onclick = async () => {
       if (!confirm("Delete this task?")) return;
@@ -103,9 +99,6 @@ function fillForm(task) {
   notesEl.value = task.notes || "";
   isActiveEl.checked = !!task.is_active;
   minGapDaysEl.value = task.min_gap_days ?? 0;
-
-  aiReason.classList.add("hidden");
-  aiReason.textContent = "";
 }
 
 function resetForm() {
@@ -117,9 +110,6 @@ function resetForm() {
   pointsEl.value = 0;
   isActiveEl.checked = true;
   minGapDaysEl.value = 0;
-
-  aiReason.classList.add("hidden");
-  aiReason.textContent = "";
 }
 
 // ---------- load ----------
@@ -185,50 +175,6 @@ taskForm?.addEventListener("submit", async (e) => {
 
   resetForm();
   await loadAndRender();
-});
-
-// AI points (calls Node backend)
-aiPointsBtn?.addEventListener("click", async () => {
-  try {
-    await requireUser();
-
-    const payload = {
-      name: nameEl.value.trim(),
-      frequencyUnit: frequencyUnitEl.value,
-      timesPerFrequency: Number(timesPerFrequencyEl.value),
-      category: categoryEl.value.trim(),
-      estimatedMinutes: estimatedMinutesEl.value ? Number(estimatedMinutesEl.value) : null
-    };
-
-    if (!payload.name) {
-      alert("Enter a task name first");
-      return;
-    }
-
-    aiPointsBtn.disabled = true;
-    aiPointsBtn.textContent = "Thinking...";
-
-    const res = await fetch(apiUrl("/api/ai/points"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-
-    if (!res.ok) throw new Error("AI points failed");
-    const data = await res.json();
-
-    pointsEl.value = data.points ?? 0;
-    if (data.reason) {
-      aiReason.textContent = data.reason;
-      aiReason.classList.remove("hidden");
-    }
-  } catch (err) {
-    console.error(err);
-    alert("AI points failed (or you are not signed in).");
-  } finally {
-    aiPointsBtn.disabled = false;
-    aiPointsBtn.textContent = "AI points";
-  }
 });
 
 // start

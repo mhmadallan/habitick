@@ -3,13 +3,16 @@
 
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="habitick-api-base" content="https://habitick.onrender.com" />
   <title>Life Tasks - All Tasks</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="dark.css">
+  <link rel="stylesheet" href="mobile.css">
   <script>
     // Initialize dark mode BEFORE Tailwind loads
-    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    // Dark is the default; light only if the user picked it with the toggle
+        if (localStorage.getItem('theme') !== 'light') {
       document.documentElement.classList.add('dark');
     }
     tailwind.config = {
@@ -52,10 +55,10 @@
 <body class="bg-slate-100 dark:bg-slate-900 min-h-screen transition-colors">
   <!-- Header / Auth Bar -->
   <div class="max-w-5xl mx-auto px-4 pt-6">
-    <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 flex items-center justify-between">
+    <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="text-sm">
         <span class="text-slate-500 dark:text-slate-400">Signed in as:</span>
-        <span id="userEmail" class="font-semibold dark:text-white">—</span>
+        <span id="userEmail" class="break-all font-semibold dark:text-white">—</span>
       </div>
       <div class="flex gap-2">
         <button id="themeToggle" class="px-3 py-2 rounded-lg border dark:border-slate-600 text-lg">🌙</button>
@@ -68,7 +71,7 @@
     </div>
 
     <!-- Navigation -->
-    <div class="mt-4 flex gap-4 text-sm">
+    <div class="app-nav mt-4 flex gap-2 sm:gap-4 text-sm">
       <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="index.html">Today</a>
       <a class="font-semibold text-blue-600 dark:text-blue-400" href="tasks.html">Tasks</a>
       <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="accomplishments.html">Accomplishments</a>
@@ -104,7 +107,7 @@
                     <input id="name" class="w-full border dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-lg px-3 py-2" placeholder="Reading" required />
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block mb-1">Frequency</label>
                         <select id="frequencyUnit" class="w-full border rounded-lg px-3 py-2">
@@ -136,7 +139,7 @@
                         placeholder="Health, Study, Family..." />
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block mb-1 dark:text-slate-300">Points</label>
                         <input id="points" type="number" min="0" value="0"
@@ -169,14 +172,7 @@
                     <button id="resetBtn" class="px-4 py-2 rounded-lg border dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700" type="button">
                         Reset
                     </button>
-
-                    <button id="aiPointsBtn"
-                        class="px-4 py-2 rounded-lg border border-purple-600 dark:border-purple-500 text-purple-700 dark:text-purple-400 ml-auto hover:bg-purple-50 dark:hover:bg-purple-900/20" type="button">
-                        AI points
-                    </button>
                 </div>
-
-                <p id="aiReason" class="text-xs text-slate-600 dark:text-slate-400 dark:text-slate-400 dark:text-slate-400 hidden"></p>
             </form>
         </section>
     </div>

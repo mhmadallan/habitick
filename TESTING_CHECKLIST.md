@@ -76,7 +76,7 @@ Comprehensive testing guide to ensure Habitick is production-ready before app st
   - [ ] Charts are readable on both iOS and Android
 
 - [ ] **Late/Overdue Tasks**
-  - [ ] Late tasks show in "Alive" section
+  - [ ] Past-day completions can be logged and removed in Accomplishments
   - [ ] Days overdue calculated correctly
   - [ ] Can still log progress on overdue tasks
   - [ ] Marking overdue task complete updates status

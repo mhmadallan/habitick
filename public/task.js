@@ -123,7 +123,7 @@ function renderStudyItems(items) {
     left.appendChild(meta);
 
     const delBtn = document.createElement("button");
-    delBtn.className = "px-2 py-1 rounded border border-red-500 text-red-600 text-xs";
+    delBtn.className = "px-3 py-2 sm:px-2 sm:py-1 rounded border border-red-500 text-red-600 text-sm sm:text-xs";
     delBtn.textContent = "Delete";
     delBtn.onclick = async () => {
       if (!confirm("Delete this study item?")) return;

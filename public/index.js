@@ -101,13 +101,13 @@ function renderDue(tasks) {
 
   tasks.forEach(task => {
     const row = document.createElement("div");
-    row.className = "flex items-center justify-between border rounded-xl px-3 py-2";
+    row.className = "flex items-center justify-between gap-3 border rounded-xl px-3 py-3 sm:py-2";
 
     const left = document.createElement("div");
-    left.className = "flex flex-col";
+    left.className = "flex flex-col min-w-0";
 
     const title = document.createElement("div");
-    title.className = "font-semibold";
+    title.className = "break-words font-semibold";
     title.textContent = task.name;
 
     const meta = document.createElement("div");
@@ -118,10 +118,10 @@ function renderDue(tasks) {
     left.appendChild(meta);
 
     const right = document.createElement("div");
-    right.className = "flex gap-2";
+    right.className = "flex gap-2 shrink-0";
 
     const doneBtn = document.createElement("button");
-    doneBtn.className = "px-3 py-1 rounded-lg bg-green-600 text-white text-xs";
+    doneBtn.className = "px-4 py-2 sm:px-3 sm:py-1 rounded-lg bg-green-600 text-white text-sm sm:text-xs";
     doneBtn.textContent = "Mark done";
     /* doneBtn.onclick = async () => {
        doneBtn.disabled = true;

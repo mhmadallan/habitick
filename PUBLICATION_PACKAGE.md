@@ -121,7 +121,7 @@ This document summarizes everything created for publishing Habitick to iOS and A
 
 - ✅ **All HTML files** (7 files updated)
   - Added Capacitor cordova.js script
-  - Files: index.html, signin.html, signup.html, encouragement.html, progress.html, task.html, alive.html
+  - Files: index.html, tasks.html, accomplishments.html, task.html, encouragement.html, signin.html, signup.html
 
 - ✅ **.gitignore** - Updated
   - Added native platform folders (ios/, android/)
