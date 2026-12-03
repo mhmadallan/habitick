@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="habitick-api-base" content="https://habitick.onrender.com" />
+    <title>Life Tasks - Study</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="dark.css">
+    <link rel="stylesheet" href="mobile.css">
+    <!-- App icon + home-screen install -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Habitick">
+    <meta name="theme-color" content="#0f172a">
+    <script>
+        // Initialize dark mode BEFORE Tailwind loads
+        // Dark is the default; light only if the user picked it with the toggle
+        if (localStorage.getItem('theme') !== 'light') {
+            document.documentElement.classList.add('dark');
+        }
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+  </head>
+
+  <body class="bg-slate-100 dark:bg-slate-900 min-h-screen transition-colors">
+    <div class="max-w-5xl mx-auto px-4 pt-6">
+      <div class="bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-sm">
+          <span class="text-slate-500 dark:text-slate-400">Signed in as:</span>
+          <span id="userEmail" class="break-all font-semibold dark:text-white">—</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="themeToggle" class="px-3 py-2 rounded-lg border dark:border-slate-600 text-lg">🌙</button>
+          <button id="loginBtn" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm">Sign in</button>
+          <button id="signupBtn" class="px-3 py-2 rounded-lg border text-sm dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">Sign up</button>
+          <button id="logoutBtn" class="px-3 py-2 rounded-lg border text-sm hidden dark:border-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">Logout</button>
+        </div>
+      </div>
+
+      <div class="app-nav mt-4 flex gap-2 sm:gap-4 text-sm">
+        <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="index.html">Today</a>
+        <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="tasks.html">Tasks</a>
+        <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="accomplishments.html">Accomplishments</a>
+        <a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" href="encouragement.html">Encouragement</a>
+        <a class="font-semibold text-blue-600 dark:text-blue-400" href="study.html">Study</a>
+      </div>
+    </div>
+
+    <main class="max-w-5xl mx-auto px-4 py-6">
+      <!-- Library: upload + list of saved PDFs -->
+      <section id="libraryView">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h1 class="text-2xl font-bold dark:text-white">Study</h1>
+          <label class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+            Upload PDF
+            <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden">
+          </label>
+        </div>
+
+        <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center text-sm text-slate-500 dark:text-slate-400 mb-4">
+          Drop PDF files here, or use <span class="font-semibold">Upload PDF</span>.
+          <div class="text-xs mt-1">Files are saved on this device only.</div>
+        </div>
+
+        <p id="studyError" class="hidden mb-4 text-sm text-yellow-800 dark:text-yellow-200 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-xl p-4"></p>
+
+        <ul id="pdfList" class="space-y-2"></ul>
+        <p id="emptyState" class="hidden text-center text-slate-500 dark:text-slate-400 py-8">No PDFs yet. Upload one to start studying.</p>
+      </section>
+
+      <!-- Reader -->
+      <section id="readerView" class="hidden">
+        <div class="sticky top-0 z-10 bg-slate-100/95 dark:bg-slate-900/95 backdrop-blur py-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="backBtn" class="px-3 py-2 rounded-lg border dark:border-slate-600 dark:text-slate-200 text-sm hover:bg-white dark:hover:bg-slate-800">← Library</button>
+            <div id="readerTitle" class="flex-1 min-w-0 truncate font-semibold dark:text-white"></div>
+            <div class="flex items-center gap-1 text-sm dark:text-slate-200">
+              <button id="zoomOutBtn" class="w-9 h-9 rounded-lg border dark:border-slate-600 hover:bg-white dark:hover:bg-slate-800" title="Zoom out">−</button>
+              <span id="zoomLabel" class="w-12 text-center">100%</span>
+              <button id="zoomInBtn" class="w-9 h-9 rounded-lg border dark:border-slate-600 hover:bg-white dark:hover:bg-slate-800" title="Zoom in">+</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-2 mt-2 text-sm dark:text-slate-200">
+            <button id="prevBtn" class="px-3 py-2 rounded-lg border dark:border-slate-600 hover:bg-white dark:hover:bg-slate-800">‹ Prev</button>
+            <span>Page
+              <input id="pageInput" type="number" min="1" class="w-16 mx-1 px-2 py-1 rounded border dark:bg-slate-800 dark:border-slate-600 text-center">
+              of <span id="pageCount">—</span></span>
+            <button id="nextBtn" class="px-3 py-2 rounded-lg border dark:border-slate-600 hover:bg-white dark:hover:bg-slate-800">Next ›</button>
+          </div>
+        </div>
+
+        <div id="canvasWrap" class="overflow-auto bg-slate-200 dark:bg-slate-950 rounded-xl p-2 sm:p-4 text-center">
+          <canvas id="pdfCanvas" class="inline-block shadow bg-white"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <!-- Capacitor for mobile app support -->
+    <script src="cordova.js"></script>
+    <script type="module" src="ui-auth.js"></script>
+    <script type="module" src="theme-utils.js"></script>
+    <script type="module" src="study.js"></script>
+  </body>
+</html>
