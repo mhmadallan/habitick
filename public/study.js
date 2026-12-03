@@ -399,7 +399,8 @@ window.addEventListener("resize", () => {
 });
 
 // ---------- Start ----------
-let signedInUserId = null;
+// undefined (not null) so the first call always sets up the page, even when signed out
+let signedInUserId;
 
 function applySession(session) {
   const userId = session?.user?.id || null;
