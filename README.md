@@ -190,3 +190,13 @@ Phrases are shown in a shuffled order and none repeats until all have been shown
 To create the table and add the 100 phrases, run `supabase/encouragement_phrases.sql`
 once in the Supabase SQL Editor. It is safe to run again. To add your own phrases, insert
 more rows into the table; a new shuffled order starts automatically.
+
+## Study tab PDFs (Supabase setup)
+
+The Study tab lets signed-in users upload PDFs and read them in the app. Files are stored
+in a private Supabase Storage bucket (`study-pdfs`, under `<user id>/<pdf id>.pdf`) and
+the `public.study_pdfs` table keeps each PDF's name and the page the user stopped on.
+Users can only see and change their own PDFs. Each file can be up to 50 MB.
+
+To set it up, run `supabase/study_pdfs.sql` once in the Supabase SQL Editor. It is safe to
+run again.

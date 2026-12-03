@@ -55,20 +55,32 @@
       <section id="libraryView">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h1 class="text-2xl font-bold dark:text-white">Study</h1>
-          <label class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+          <label id="uploadBtn" class="hidden px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
             Upload PDF
             <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple class="hidden">
           </label>
         </div>
 
-        <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center text-sm text-slate-500 dark:text-slate-400 mb-4">
+        <p id="signedOutNote" class="hidden bg-white dark:bg-slate-800 dark:text-white rounded-xl shadow p-6 text-center">
+          <a href="signin.html" class="text-blue-600 dark:text-blue-400 font-semibold">Sign in</a> to upload and read your PDFs.
+        </p>
+
+        <div id="dropZone" class="hidden border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center text-sm text-slate-500 dark:text-slate-400 mb-4">
           Drop PDF files here, or use <span class="font-semibold">Upload PDF</span>.
-          <div class="text-xs mt-1">Files are saved on this device only.</div>
+          <div class="text-xs mt-1">PDFs are saved to your account, so they show up on all your devices.</div>
         </div>
+
+        <div id="migrateBanner" class="hidden mb-4 flex flex-wrap items-center justify-between gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-4 text-sm text-blue-900 dark:text-blue-100">
+          <span id="migrateText"></span>
+          <button id="migrateBtn" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Move to my account</button>
+        </div>
+
+        <p id="uploadStatus" class="hidden mb-4 text-sm text-slate-600 dark:text-slate-300"></p>
 
         <p id="studyError" class="hidden mb-4 text-sm text-yellow-800 dark:text-yellow-200 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-xl p-4"></p>
 
         <ul id="pdfList" class="space-y-2"></ul>
+        <p id="listLoading" class="hidden text-center text-slate-500 dark:text-slate-400 py-8">Loading your PDFs…</p>
         <p id="emptyState" class="hidden text-center text-slate-500 dark:text-slate-400 py-8">No PDFs yet. Upload one to start studying.</p>
       </section>
 
@@ -94,6 +106,7 @@
         </div>
 
         <div id="canvasWrap" class="overflow-auto bg-slate-200 dark:bg-slate-950 rounded-xl p-2 sm:p-4 text-center">
+          <p id="readerLoading" class="hidden py-16 text-slate-500 dark:text-slate-400">Loading PDF…</p>
           <canvas id="pdfCanvas" class="inline-block shadow bg-white"></canvas>
         </div>
       </section>
